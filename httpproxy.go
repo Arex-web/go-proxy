@@ -92,6 +92,20 @@ func handleConnect(client *bufferedConn, req *http.Request, cfg *Config) {
 	wg.Wait()
 }
 
+func (cfg *Config) outboundHTTPTransport() *http.Transport {
+	cfg.httpTransportOnce.Do(func() {
+		cfg.httpTransport = &http.Transport{
+			DialContext:           (&net.Dialer{Timeout: cfg.Timeout}).DialContext,
+			MaxIdleConns:          256,
+			MaxIdleConnsPerHost:   64,
+			IdleConnTimeout:       90 * time.Second,
+			TLSHandshakeTimeout:   10 * time.Second,
+			ExpectContinueTimeout: time.Second,
+		}
+	})
+	return cfg.httpTransport
+}
+
 // doHTTPForward fetches req.URL (absolute) via http.Client and streams response back.
 func doHTTPForward(client *bufferedConn, req *http.Request, cfg *Config) {
 	// Build outbound request to the absolute URL
@@ -120,11 +134,7 @@ func doHTTPForward(client *bufferedConn, req *http.Request, cfg *Config) {
 		outReq.Host = req.Host
 	}
 
-	tr := &http.Transport{
-		DialContext:       (&net.Dialer{Timeout: cfg.Timeout}).DialContext,
-		DisableKeepAlives: true,
-	}
-	httpClient := &http.Client{Transport: tr, Timeout: 0}
+	httpClient := &http.Client{Transport: cfg.outboundHTTPTransport(), Timeout: 0}
 
 	resp, err := httpClient.Do(outReq)
 	if err != nil {
