@@ -1,0 +1,6 @@
+.git
+.github
+.env
+proxy.env
+*.log
+proxy-server

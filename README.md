@@ -25,6 +25,19 @@ sudo ./cmd.sh install                       # build + install systemd service
 ./cmd.sh test 127.0.0.1:1080 user pass      # curl smoke-tests a running proxy
 ```
 
+### Docker
+
+Build and run the image locally:
+
+```bash
+docker build -t go-proxy .
+docker run --rm -p 1080:1080 -e PROXY_USERNAME=myuser \
+  -e PROXY_PASSWORD=change-me-strong-password go-proxy
+```
+
+The Docker image workflow builds and tests on pushes and pull requests, and
+publishes version tags (`v*`) to `ghcr.io/<owner>/go-proxy`.
+
 ### Config via `.env` (recommended)
 
 ```bash

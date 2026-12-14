@@ -6,9 +6,11 @@ import (
 	"encoding/base64"
 	"errors"
 	"net"
+	"net/http"
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -17,6 +19,9 @@ type Config struct {
 	Password string
 	Timeout  time.Duration
 	Verbose  bool
+
+	httpTransportOnce sync.Once
+	httpTransport     *http.Transport
 
 	// MTProto is nil when the Telegram proxy is disabled.
 	MTProto *MTProtoConfig
