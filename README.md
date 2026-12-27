@@ -36,7 +36,8 @@ docker run --rm -p 1080:1080 -e PROXY_USERNAME=myuser \
 ```
 
 The Docker image workflow builds and tests on pushes and pull requests, and
-publishes version tags (`v*`) to `ghcr.io/<owner>/go-proxy`.
+publishes `ghcr.io/arex-web/go-proxy:latest` on pushes to `main` and version
+tags (`v*`) to GHCR.
 
 ### Config via `.env` (recommended)
 
